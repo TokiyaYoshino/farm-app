@@ -191,6 +191,9 @@ export default function QuickReportSheet({ open, onClose, onGoManageCrops }: Pro
     setSubmitting(true);
     const pw = periodWeather;
     const w = pw ? null : wxAuto;
+    // 農薬の欄は防除のときしか見えない。防除で農薬を選んだまま閉じ、別の作業（収穫など）で開き直すと、
+    // 見えない選択が残ったまま保存されて「収穫なのに農薬を使った記録」になる。見えていないものは送らない
+    const usedPesticides = isPesticideWorkType(workType) ? selectedPesticides : [];
     const err = await addReport({
       user_id: userId || currentUser?.id,
       crop_id: cropId,
@@ -208,10 +211,10 @@ export default function QuickReportSheet({ open, onClose, onGoManageCrops }: Pro
       temp: pw?.temp ?? (w?.temp !== undefined ? String(w.temp) : ""),
       humidity: pw?.humidity ?? (w?.humidity !== undefined ? String(w.humidity) : ""),
       rain: pw?.rain ?? (w?.rain !== undefined ? String(w.rain) : ""),
-      pesticide_id: selectedPesticides[0] || undefined,
-      pesticide_amount: selectedPesticides[0] ? (pesticideAmounts[selectedPesticides[0]] || undefined) : undefined,
-      pesticides_used: selectedPesticides.length > 0
-        ? selectedPesticides.map(id => ({ id, amount: pesticideAmounts[id] || null }))
+      pesticide_id: usedPesticides[0] || undefined,
+      pesticide_amount: usedPesticides[0] ? (pesticideAmounts[usedPesticides[0]] || undefined) : undefined,
+      pesticides_used: usedPesticides.length > 0
+        ? usedPesticides.map(id => ({ id, amount: pesticideAmounts[id] || null }))
         : undefined,
       soil_ph: soilPh ? parseFloat(soilPh) : null,
       work_start: workStart || null,

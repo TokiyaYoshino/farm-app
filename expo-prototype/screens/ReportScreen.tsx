@@ -163,8 +163,8 @@ export default function ReportScreen() {
           {todayEmpty ? (
             // 予定も記録も無い日は、何の欄かと次に何が起きるかだけを書く（オーナー 2026-10-04「予定が入っていないとわかりにくい」）
             <View style={{ ...listCard, paddingVertical: 16 }}>
-              <Text style={{ fontSize: 14, fontWeight: "600", color: C.textSub }}>今日の記録はまだありません</Text>
-              <Text style={{ fontSize: 12, color: C.textSub, marginTop: 4, lineHeight: 18 }}>上の作業を押すと、ここに並びます</Text>
+              <Text style={{ fontSize: 14, fontWeight: "600", color: C.textSub }}>{entryMode === "plan" ? "今日の予定も記録もまだありません" : "今日の記録はまだありません"}</Text>
+              <Text style={{ fontSize: 12, color: C.textSub, marginTop: 4, lineHeight: 18 }}>{entryMode === "plan" ? "上の作業を押すと、予定に入れられます" : "上の作業を押すと、ここに並びます"}</Text>
             </View>
           ) : (
           <View style={{ ...listCard, paddingVertical: 4 }}>

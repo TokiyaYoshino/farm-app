@@ -6,7 +6,8 @@ import { harvestQty, isCountableHarvest, excludedHarvestCount, workMinutes, toHo
 import { ComboChart, HBarChart, ScatterPlot, Legend } from "../ui/charts";
 import { useStore } from "../lib/store";
 import { supabase } from "../lib/supabase";
-import { isPesticideWorkType, type Report } from "../lib/types";
+import { type Report } from "../lib/types";
+import { isSprayReport } from "../lib/pesticideUsage";
 import { todayMmDd } from "../lib/date";
 import { dispName } from "../lib/text";
 import Picker from "../ui/Picker";
@@ -180,8 +181,10 @@ export default function AnalyticsScreen() {
 
   // 散布の記録は「防除」と「農薬散布」の2系統で入っている（画面のテンプレートと
   // work_categories マスタで言葉が違うため）。片方だけ数えると実態より少なく出る
-  const curSpray = cur.filter(r => isPesticideWorkType(r.work_type)).length;
-  const prevSpray = prev.filter(r => isPesticideWorkType(r.work_type)).length;
+  // 農薬の使用回数（pesticideUsage.ts）は作業の種類を問わず「農薬を選んだ記録」を数える。
+  // こちらが作業の種類だけで数えると、同じ作物で「使用4回・散布3回」のように食い違うので、同じ判定に揃える
+  const curSpray = cur.filter(isSprayReport).length;
+  const prevSpray = prev.filter(isSprayReport).length;
 
   const pctLabel = (v: number | null) =>
     v === null ? "前年データなし" : `前年${truncate ? "同時期" : ""}比 ${v >= 0 ? "+" : ""}${v}%`;

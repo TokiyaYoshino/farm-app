@@ -208,7 +208,8 @@ export default function CalendarView() {
 
   const DayCell = ({ date, minHeight }: { date: string | null; minHeight: number }) => {
     const isToday = date === today;
-    const isSel = date === selectedDate;
+    // 月の前後の空きマス（date が null）は、未選択（selectedDate が null）と一致して選択中の色になっていた
+    const isSel = date != null && date === selectedDate;
     const dow = date ? new Date(date + "T00:00:00").getDay() : 0;
     const { items, extra } = cellItems(date);
     return (

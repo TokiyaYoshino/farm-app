@@ -10,6 +10,7 @@ import Picker from "../ui/Picker";
 import { AdviseSheet } from "./AiSheets";
 import { summarizeAfter, harvestQty } from "../lib/metrics";
 import { digestByMonth } from "../lib/monthDigest";
+import { isSprayReport } from "../lib/pesticideUsage";
 import { lastYearAround, compareThisYear } from "../lib/lastYear";
 
 // ─── 作業暦（去年の今ごろ → 作物ごとの記録の流れ）─────────────────────
@@ -178,7 +179,7 @@ export default function WorkCalendarScreen() {
                   <Text style={{ fontSize: 12, color: C.textSub }}>{ms.length === 0 ? "記録なし" : ms.length === 1 ? `${ms[0]}月` : `${ms[0]}月〜${ms[ms.length - 1]}月`}</Text>
                 </View>
                 <Text style={{ fontSize: 11, color: C.textMuted, marginTop: 2 }}>
-                  作業 {rs.length}件 ・ 散布 {rs.filter(r => isPesticideWorkType(r.work_type)).length}回{judgments ? ` ・ 判断メモ ${judgments}件` : ""}
+                  作業 {rs.length}件 ・ 散布 {rs.filter(isSprayReport).length}回{judgments ? ` ・ 判断メモ ${judgments}件` : ""}
                 </Text>
                 <View style={{ flexDirection: "row", gap: 2, marginTop: 8 }}>
                   {MONTHS.map(m => (

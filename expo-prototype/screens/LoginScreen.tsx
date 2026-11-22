@@ -47,7 +47,7 @@ export default function LoginScreen() {
           <Text style={{ fontSize: 12, fontWeight: "600", color: C.textMuted, marginBottom: 8 }}>ユーザーID</Text>
           <TextInput
             style={underline(!!error)}
-            placeholder="例: kishu-001"
+            placeholder="例: tanaka-01"
             placeholderTextColor={C.textMuted}
             autoCapitalize="none"
             autoCorrect={false}
