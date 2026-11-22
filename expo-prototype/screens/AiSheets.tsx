@@ -21,7 +21,7 @@ import {
   type AdviceAction, type ActionMatch, type MatchStatus,
 } from "../lib/adviceMatch";
 import { WORK_TEMPLATES, type CropAdviceMessage } from "../lib/types";
-import { todayStr, toDateStr } from "../lib/date";
+import { todayStr, toDateStr, fmtDate } from "../lib/date";
 import { buildJudgmentMemo } from "../lib/judgmentMemo";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { dispName } from "../lib/text";
@@ -791,8 +791,8 @@ export function AdviseSheet({ open, onClose, entryPoint, cropId, photoDiagnosis,
 
         {crop && (
           <Text style={{ fontSize: 11, color: C.textMuted, marginBottom: 12 }}>
-            作付け {crop.start_date || "未登録"}
-            {crop.famic_crop_name ? ` / ラベル上の作物名「${dispName(crop.famic_crop_name)}」` : " / ラベル上の作物名とまだ合わせていません"}
+            作付け {crop.start_date ? fmtDate(crop.start_date) : "未登録"}
+            {crop.famic_crop_name ? ` / ラベル上の作物名「${dispName(crop.famic_crop_name)}」` : " / 農薬の上限: ラベルの作物名が未設定"}
           </Text>
         )}
 

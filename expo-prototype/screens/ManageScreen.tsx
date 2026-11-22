@@ -12,7 +12,7 @@ import { canUseAiFeature } from "../lib/ai";
 import { AdviseSheet } from "./AiSheets";
 import FieldMapSheet from "./FieldMapSheet";
 import type { PesticideMaster } from "../lib/types";
-import { todayStr as todayStrFn, toDateStr } from "../lib/date";
+import { todayStr as todayStrFn, toDateStr, fmtDate } from "../lib/date";
 import { dispName } from "../lib/text";
 
 // ─── 管理（src/App.tsx tab==="manage" ブロックの移植・実データ）──────────
@@ -237,14 +237,14 @@ export default function ManageScreen({ subTab, onGoCrops }: Props) {
                   style={{ flexDirection: "row", alignItems: "center", gap: 4, marginTop: -4, marginBottom: 14 }}>
                   <Feather name={showCropAddForm ? "chevron-up" : "chevron-down"} size={14} color={C.ink} />
                   <Text style={{ fontSize: 13, fontWeight: "600", color: C.ink }}>
-                    {showCropAddForm ? "詳細を閉じる" : `詳細（作付け日 ${cForm.start_date === todayStr ? "今日" : cForm.start_date}・目標収穫量など）`}
+                    {showCropAddForm ? "詳細を閉じる" : `詳細（作付け日 ${cForm.start_date === todayStr ? "今日" : fmtDate(cForm.start_date)}・目標収穫量など）`}
                   </Text>
                 </Pressable>
                 {showCropAddForm && (
                   <>
                     <Text style={lblStyle}>作付け日</Text>
                     <Pressable onPress={() => setShowDatePicker(true)} style={[underlineInput, { flexDirection: "row", justifyContent: "space-between", alignItems: "center" }]}>
-                      <Text style={{ fontSize: 15, color: C.text }}>{cForm.start_date}</Text>
+                      <Text style={{ fontSize: 15, color: C.text }}>{fmtDate(cForm.start_date)}</Text>
                       <Feather name="calendar" size={14} color={C.textMuted} />
                     </Pressable>
                     <Text style={lblStyle}>目標収穫量（kg/年・任意）</Text>
@@ -281,7 +281,7 @@ export default function ManageScreen({ subTab, onGoCrops }: Props) {
                       <Text style={{ fontWeight: "700", fontSize: 15, color: C.text }}>{c.name}</Text>
                       <Text style={{ fontSize: 12, color: C.textMuted, marginTop: 4 }}>
                         {/* 農薬の数え方は開いた中に出ている。閉じた行は日付と日数の1行だけ（常に出す補足は1行まで） */}
-                        {c.start_date}{stat?.growDays != null ? ` · ${stat.growDays}日目` : ""}
+                        {fmtDate(c.start_date)}{stat?.growDays != null ? ` · ${stat.growDays}日目` : ""}
                       </Text>
                     </View>
                   </View>
@@ -435,7 +435,7 @@ export default function ManageScreen({ subTab, onGoCrops }: Props) {
                       {history.map(h => (
                         <View key={h.crop_id} style={{ flexDirection: "row", borderTopWidth: 1, borderTopColor: C.border, paddingVertical: 4 }}>
                           <Text style={{ flex: 2, fontSize: 11, color: C.text, fontWeight: "600" }}>{h.cropName}</Text>
-                          <Text style={{ flex: 2, fontSize: 11, color: C.textSub }}>{h.lastDate}</Text>
+                          <Text style={{ flex: 2, fontSize: 11, color: C.textSub }}>{fmtDate(h.lastDate)}</Text>
                           <Text style={{ flex: 1, fontSize: 11, color: C.primary, fontWeight: "700", textAlign: "right" }}>{h.count}回</Text>
                         </View>
                       ))}
@@ -510,7 +510,7 @@ export default function ManageScreen({ subTab, onGoCrops }: Props) {
                       </View>
                     )}
                     <Pressable onPress={() => setPManualMode(true)} style={{ marginBottom: 12 }}>
-                      <Text style={{ fontSize: 12, color: C.info, fontWeight: "600" }}>手入力に切り替え</Text>
+                      <Text style={{ fontSize: 12, color: C.ink, fontWeight: "600" }}>手入力に切り替え</Text>
                     </Pressable>
                   </>
                 ) : (

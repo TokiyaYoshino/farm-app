@@ -314,7 +314,7 @@ export default function CalendarView() {
             <View style={{ flex: 1 }} />
             <Pressable onPress={() => setShowSortMenu(s => !s)} style={[filterChip(showSortMenu), { flexDirection: "row", alignItems: "center", gap: 3 }]}>
               <Feather name="repeat" size={12} color={showSortMenu ? C.ink : C.textSub} />
-              <Text style={filterChipText(showSortMenu)}>並替</Text>
+              <Text style={filterChipText(showSortMenu)}>並び替え</Text>
             </Pressable>
           </View>
           {currentFilter === "user" && (

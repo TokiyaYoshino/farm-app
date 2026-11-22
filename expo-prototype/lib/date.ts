@@ -10,6 +10,18 @@ export const toDateStr = (d: Date): string => {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 };
 
+/** "YYYY-MM-DD" → 画面に出す日付。今年なら「11月17日（火）」、ほかの年は「2025年3月1日」。
+ *  ハイフン区切りは読みにくい（高齢の利用者が多い）ので、表示だけこの形にする。保存・比較は "YYYY-MM-DD" のまま */
+export const fmtDate = (s: string | null | undefined): string => {
+  if (!s) return "";
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s);
+  if (!m) return s;
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  if (y !== new Date().getFullYear()) return `${y}年${mo}月${d}日`;
+  const dow = "日月火水木金土"[new Date(y, mo - 1, d).getDay()];
+  return `${mo}月${d}日（${dow}）`;
+};
+
 /** 今日の "YYYY-MM-DD"（端末の現地時間） */
 export const todayStr = (): string => toDateStr(new Date());
 

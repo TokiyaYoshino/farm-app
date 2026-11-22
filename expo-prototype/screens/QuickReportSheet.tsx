@@ -13,7 +13,7 @@ import { fetchWeatherForPeriod, type PeriodWeather } from "../lib/weather";
 import { canUseAiFeature, structureVoiceApi, saveAiOutput } from "../lib/ai";
 import { summarizeUsageByCrop } from "../lib/pesticideUsage";
 import { WORK_TEMPLATES, isPesticideWorkType, calcWorkMinutes } from "../lib/types";
-import { toDateStr } from "../lib/date";
+import { toDateStr, fmtDate } from "../lib/date";
 import { dispName } from "../lib/text";
 
 // ─── クイック作業記録（src/App.tsx showQuickReport + addReport の移植・実データ）─
@@ -250,14 +250,25 @@ export default function QuickReportSheet({ open, onClose, onGoManageCrops }: Pro
   const showQuantity = workCategories.length === 0 || !!quantityUnit || !!selectedCat?.unit;
 
   return (
-    <BottomSheet open={open} onClose={onClose}>
-      {/* ヘッダー */}
-      <View style={{ paddingTop: 6, paddingHorizontal: 16, paddingBottom: 14, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-        <Text style={{ fontWeight: "700", fontSize: 17, color: C.text }}>作業を記録</Text>
-        <Pressable onPress={onClose} style={{ width: 32, height: 32, borderRadius: 999, backgroundColor: C.well, alignItems: "center", justifyContent: "center" }}>
-          <Feather name="x" size={16} color={C.textSub} />
-        </Pressable>
-      </View>
+    // 見出し（×）と「記録する」はシートの外枠に固定する。防除で農薬を選ぶと中身が長くなり、
+    // × が上へ消える・「記録する」まで送らないと押せない、になっていた（2026-11-17 全画面の見直し）
+    <BottomSheet
+      open={open}
+      onClose={onClose}
+      header={
+        <View style={{ paddingTop: 6, paddingHorizontal: 16, paddingBottom: 14, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+          <Text style={{ fontWeight: "700", fontSize: 17, color: C.text }}>作業を記録</Text>
+          <Pressable onPress={onClose} accessibilityLabel="閉じる" style={{ width: 32, height: 32, borderRadius: 999, backgroundColor: C.well, alignItems: "center", justifyContent: "center" }}>
+            <Feather name="x" size={16} color={C.textSub} />
+          </Pressable>
+        </View>
+      }
+      footer={
+        <Btn variant="primary" size="lg" onPress={submit} icon={<Feather name="check" size={16} color="#fff" />}>
+          {submitting ? "登録中..." : "記録する"}
+        </Btn>
+      }
+    >
 
       <View style={{ paddingHorizontal: 16 }}>
         {/* 天気（白row・自動取得） */}
@@ -300,7 +311,7 @@ export default function QuickReportSheet({ open, onClose, onGoManageCrops }: Pro
           <Pressable style={wrow} onPress={() => setDtPicker("date")}>
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={lbl2}>日付</Text>
-              <Text style={fieldValue}>{date}</Text>
+              <Text style={fieldValue}>{fmtDate(date)}</Text>
             </View>
             <Feather name="calendar" size={16} color={C.textMuted} />
           </Pressable>
@@ -531,11 +542,6 @@ export default function QuickReportSheet({ open, onClose, onGoManageCrops }: Pro
             )}
           </>
         )}
-
-        {/* 保存 */}
-        <Btn variant="primary" size="lg" onPress={submit} icon={<Feather name="check" size={16} color="#fff" />}>
-          {submitting ? "登録中..." : "記録する"}
-        </Btn>
       </View>
 
       {/* 選択ピッカー */}

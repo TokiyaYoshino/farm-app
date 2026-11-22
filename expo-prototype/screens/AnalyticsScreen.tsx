@@ -296,16 +296,16 @@ export default function AnalyticsScreen() {
             label="目標達成率"
             value={achieved != null ? String(achieved) : "—"}
             unit={achieved != null ? "%" : undefined}
-            sub={targetYield > 0 ? `年間目標 ${targetYield}kg` : "目標が未設定です"}
+            sub={targetYield > 0 ? `年間目標 ${targetYield}kg` : "目標は管理＞作物で設定"}
           />
         </View>
         <View style={{ flexDirection: "row", gap: 8 }}>
           <KpiTile
             label="総作業時間"
             value={curHours > 0 ? String(curHours) : "—"}
-            unit={curHours > 0 ? "h" : undefined}
+            unit={curHours > 0 ? "時間" : undefined}
+            // 作業時間は増えても減っても良し悪しを言えない（収穫量と違う）ので、色を付けない
             sub={pctLabel(pctDiff(curHours, prevHours))}
-            subTone={tone(pctDiff(curHours, prevHours))}
           />
           <KpiTile
             label="防除回数"
@@ -322,7 +322,7 @@ export default function AnalyticsScreen() {
       </View>
 
       {/* ── 収穫量: 今年 vs 前年 vs 目標 ── */}
-      <SecTitle icon="target">{`収穫量 ${safeYear}年 vs ${safeYear - 1}年`}</SecTitle>
+      <SecTitle icon="target">{`収穫量 ${safeYear}年と${safeYear - 1}年`}</SecTitle>
       <View style={cardStyle}>
         {!hasHarvestData ? emptyBox("feather", "収穫の記録がまだありません") : (
           <>
@@ -349,11 +349,11 @@ export default function AnalyticsScreen() {
         {hoursByType.length === 0 ? emptyBox("clock", "作業時間の記録がまだありません") : (
           <>
             <Text style={{ fontSize: 12, fontWeight: "600", color: C.textSub, marginBottom: 6 }}>作業種別ごと</Text>
-            <HBarChart rows={hoursByType} />
+            <HBarChart rows={hoursByType} unit="時間" />
             {hoursByUser.length > 1 && (
               <>
                 <Text style={{ fontSize: 12, fontWeight: "600", color: C.textSub, marginTop: 14, marginBottom: 6 }}>担当者ごと</Text>
-                <HBarChart rows={hoursByUser} />
+                <HBarChart rows={hoursByUser} unit="時間" />
               </>
             )}
             <Legend items={[
@@ -368,7 +368,7 @@ export default function AnalyticsScreen() {
       </View>
 
       {/* ── さらに掘る ── */}
-      <SecTitle icon="bar-chart-2">さらに掘る</SecTitle>
+      <SecTitle icon="bar-chart-2">詳しい分析</SecTitle>
       <View style={[cardStyle, !showDeep && { paddingVertical: 4 }]}>
         <Pressable
           onPress={() => setShowDeep(v => !v)}
@@ -394,7 +394,7 @@ export default function AnalyticsScreen() {
 
             <Text style={{ fontSize: 12, fontWeight: "600", color: C.textSub, marginTop: 16, marginBottom: 8 }}>作業時間と収穫量の関係</Text>
             {d3Points.length === 0 ? emptyBox("clock", "データがまだありません") : (
-              <ScatterPlot points={d3Points} color={C.info} xUnit="h" yUnit="" />
+              <ScatterPlot points={d3Points} color={C.info} xUnit="時間" yUnit="" />
             )}
           </View>
         )}
@@ -407,7 +407,7 @@ export default function AnalyticsScreen() {
 
       {/* ── GDDはフェーズ2で接続（需要の根拠が無いため非表示） ── */}
       {SHOW_UNEVIDENCED && <>
-      <SecTitle icon="thermometer">積算温度（GDD）の年次比較</SecTitle>
+      <SecTitle icon="thermometer">積算温度の年次比較</SecTitle>
       <View style={[cardStyle, { marginBottom: 32 }]}>
         {emptyBox("thermometer", "気象データ連携は次フェーズで対応予定です")}
       </View>

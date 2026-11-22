@@ -10,6 +10,10 @@ interface Props {
   /** 中身が自分でスクロールし、下の入力欄を固定するシート（相談など）。
    *  シートの高さを heightRatio に固定し、外側のスクロールを付けない。キーボードが出たらその上に載せる */
   fill?: boolean;
+  /** スクロールしても動かない見出し（閉じるボタンなど）。中身を下へ送っても × が隠れない */
+  header?: ReactNode;
+  /** スクロールしても動かない下端（保存ボタンなど）。長い入力でも送らずに押せる */
+  footer?: ReactNode;
   children: ReactNode;
 }
 
@@ -28,7 +32,7 @@ export function afterSheetClose(open: () => void): void {
   setTimeout(open, CLOSE_MS + 100);
 }
 
-export default function BottomSheet({ open, onClose, heightRatio = 0.88, fill = false, children }: Props) {
+export default function BottomSheet({ open, onClose, heightRatio = 0.88, fill = false, header, footer, children }: Props) {
   const insets = useSafeAreaInsets();
   const { height: winH } = useWindowDimensions();
   const [visible, setVisible] = useState(open);
@@ -81,9 +85,13 @@ export default function BottomSheet({ open, onClose, heightRatio = 0.88, fill = 
         <Pressable onPress={onClose} style={{ alignItems: "center", paddingTop: 8, paddingBottom: 4 }}>
           <View style={{ width: 36, height: 4, borderRadius: 999, backgroundColor: C.hairline }} />
         </Pressable>
+        {header}
         {fill
           ? <View style={{ flex: 1 }}>{children}</View>
           : <ScrollView keyboardShouldPersistTaps="handled">{children}</ScrollView>}
+        {footer && (
+          <View style={{ paddingHorizontal: 16, paddingTop: 10, borderTopWidth: 1, borderTopColor: C.hairline }}>{footer}</View>
+        )}
       </Animated.View>
     </Modal>
   );

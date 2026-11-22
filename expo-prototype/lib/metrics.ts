@@ -125,10 +125,11 @@ export function formatWorkCountsForPrompt(reports: CountReport[], maxChars?: num
  * 判断のあと days 日に、その作物で何が起きたか（記録にある事実だけ）。
  * 作業暦で「去年の自分の判断」の横に並べ、1人で答え合わせするために使う
  * （docs/decisions/20261012-solo-learning-loop.md の ③）。判断の当日は数えない（判断そのものの作業のため）。
- * 散布の判定は呼び出し側から渡す（types.ts の isPesticideWorkType。ここは依存を持たない純粋関数に保つ）。
+ * 散布の判定は呼び出し側から渡す（pesticideUsage.ts の isSprayReport。ここは依存を持たない純粋関数に保つ）。
+ * 判定は記録ごと（作業の種類だけでなく、選んだ農薬も見る）。作業の種類だけで数えると農薬の使用回数と食い違う。
  */
 export function summarizeAfter<R extends MetricReport & { date: string; crop_id: number }>(
-  rs: R[], cropId: number, from: string, days: number, isSpray: (workType: string) => boolean,
+  rs: R[], cropId: number, from: string, days: number, isSpray: (r: R) => boolean,
 ): { until: string; works: number; sprays: number; harvestKg: number } {
   const d = new Date(`${from}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + days);
@@ -137,7 +138,7 @@ export function summarizeAfter<R extends MetricReport & { date: string; crop_id:
   return {
     until,
     works: after.length,
-    sprays: after.filter(r => isSpray(r.work_type)).length,
+    sprays: after.filter(isSpray).length,
     harvestKg: Math.round(sumHarvest(after) * 10) / 10,
   };
 }

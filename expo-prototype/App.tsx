@@ -169,7 +169,7 @@ function Root() {
   if (authLoading) {
     return (
       <View style={{ flex: 1, backgroundColor: C.bg, alignItems: "center", justifyContent: "center" }}>
-        <Text style={{ fontSize: 14, color: C.textMuted }}>認証確認中...</Text>
+        <Text style={{ fontSize: 14, color: C.textMuted }}>読み込み中…</Text>
       </View>
     );
   }
@@ -258,7 +258,7 @@ function Root() {
           // 計画（ガント）はアプリでは見るだけで、日々の段取りが年1回の振り返りと同居していたのでタブから外した。
           // 画面（GanttScreen）と下の分岐は残す（docs/decisions/20261022-testflight-scope.md）
           tabs={[
-            { key: "report" as const, label: "振り返り" },
+            { key: "report" as const, label: "ふりかえり" },
             { key: "calendar" as const, label: "作業暦" },
             { key: "money" as const, label: "収支" },
           ]}

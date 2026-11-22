@@ -144,7 +144,7 @@ export default function HomeScreen({ onGoReport, onQuickReport, onOpenEntry }: P
             )}
             <View style={{ flexDirection: "row", alignItems: "center", gap: 5, marginBottom: 8 }}>
               <Feather name="wind" size={12} color={C.textMuted} />
-              <Text style={{ fontSize: 11, color: C.textMuted }}>今日の一手</Text>
+              <Text style={{ fontSize: 11, color: C.textMuted }}>防除</Text>
             </View>
             {ls ? (
               <>

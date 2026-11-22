@@ -75,7 +75,7 @@ export default function WorkCalendarScreen() {
 
   // 判断のあと30日に記録で起きたこと（事実だけ）
   const afterLine = (r: Report) => {
-    const a = summarizeAfter(reports, r.crop_id, r.date, AFTER_DAYS, isPesticideWorkType);
+    const a = summarizeAfter(reports, r.crop_id, r.date, AFTER_DAYS, isSprayReport);
     const parts = [`作業${a.works}件`, `散布${a.sprays}回`, ...(a.harvestKg > 0 ? [`収穫${a.harvestKg}kg`] : [])];
     return `その後${AFTER_DAYS}日（〜${mdLabel(a.until)}）: ${parts.join("・")}`;
   };
@@ -187,11 +187,16 @@ export default function WorkCalendarScreen() {
                       borderWidth: safeYear === thisYear && m === Number(today.slice(5, 7)) ? 1 : 0, borderColor: C.text }} />
                   ))}
                 </View>
-                {/* 帯が何月かを読めるように、端と真ん中だけ月を書く */}
+                {/* 帯が何月かを読めるように、端と真ん中だけ月を書く。枠付きの今月は「今月」と書く（枠の意味が分からなかった。2026-11-17） */}
                 <View style={{ flexDirection: "row", gap: 2, marginTop: 3 }}>
-                  {MONTHS.map(m => (
-                    <Text key={m} style={{ flex: 1, fontSize: 10, color: C.textMuted, textAlign: "center" }}>{m === 1 || m === 6 || m === 12 ? `${m}月` : ""}</Text>
-                  ))}
+                  {MONTHS.map(m => {
+                    const isNow = safeYear === thisYear && m === Number(today.slice(5, 7));
+                    return (
+                      <Text key={m} style={{ flex: 1, fontSize: 10, color: isNow ? C.text : C.textMuted, fontWeight: isNow ? "600" : "400", textAlign: "center" }}>
+                        {isNow ? "今月" : m === 1 || m === 6 || m === 12 ? `${m}月` : ""}
+                      </Text>
+                    );
+                  })}
                 </View>
               </View>
               <Feather name="chevron-right" size={18} color={C.textMuted} />
