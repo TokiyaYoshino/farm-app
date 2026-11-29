@@ -559,6 +559,13 @@ export function AdviseSheet({ open, onClose, entryPoint, cropId, photoDiagnosis,
   const [error, setError] = useState("");
   /** 写真診断の結果を相談へ持ち込むときの添付。1ターンだけ送って消す */
   const [photo, setPhoto] = useState<{ text: string; label: string } | null>(null);
+  /** 相談が「記録を数え直さないと答えられない」と判断した回答に、記録検索の答えを続けて出す。
+   *  入口を相談1つにまとめたため（オーナー 2026-11-29）。キーは相談の回答（assistant 行）の id。
+   *  保存はしない（相談スレッドの表には足さない）。開き直した過去の回答はボタンで記録検索を開く */
+  const [recordAnswers, setRecordAnswers] = useState<Record<string, {
+    loading?: boolean; error?: string; answer?: string; answerable?: boolean;
+    evidence?: { date: string; detail: string }[]; notes?: string[];
+  }>>({});
   // 「この判断で記録する」で何が起きるかの一行は、最初の3回押すまでだけ出す（慣れたら邪魔になるため）
   const MEMO_HINT_KEY = "judgmentMemoUses";
   const [memoUses, setMemoUses] = useState(0);
@@ -715,6 +722,13 @@ export function AdviseSheet({ open, onClose, entryPoint, cropId, photoDiagnosis,
       }
 
       const saved = await saveCropAdviceTurn(selectedCropId, question, res.data);
+      // 記録を調べ直す必要がある質問なら、同じ質問で記録検索も続けて走らせる（振り分け）。
+      // 判断は相談のAPIが返す record_search_query（記録を数え直さないと確かめられない質問だけ立つ）
+      const needsRecords = !!res.data.advice.recordSearchQuery;
+      const replyId = saved
+        ? saved.messages.find(m => m.role === "assistant")?.id ?? null
+        : `local-${messages.length + 1}`;
+      if (needsRecords && replyId) void answerFromRecords(replyId, question);
       if (saved) {
         // 仮表示を保存済みの行に差し替える
         setMessages(prev => [...prev.filter(m => m.id !== pendingId), ...saved.messages]);
@@ -722,7 +736,7 @@ export function AdviseSheet({ open, onClose, entryPoint, cropId, photoDiagnosis,
       } else {
         // 保存できなくても回答は見せる（相談自体を無駄にしない）。溜まらないことは明示する
         setMessages(prev => [...prev, {
-          id: `local-${prev.length}`, crop_id: selectedCropId, role: "assistant",
+          id: replyId ?? `local-${prev.length}`, crop_id: selectedCropId, role: "assistant",
           content: adviceContent(res.data.advice), sources: res.data.sources, limits: res.data.limits,
           watch_points: res.data.advice.watchPoints, unknowns: res.data.advice.unknowns,
           record_search_query: res.data.advice.recordSearchQuery ?? null,
@@ -748,6 +762,30 @@ export function AdviseSheet({ open, onClose, entryPoint, cropId, photoDiagnosis,
       setInput(question);
     }
     setLoading(false);
+  };
+
+  // 記録検索（記録に聞くと同じ API・同じ記録の渡し方）。結果は回答の下に続けて出す
+  const answerFromRecords = async (replyId: string, question: string) => {
+    setRecordAnswers(prev => ({ ...prev, [replyId]: { loading: true } }));
+    try {
+      const regs = await prefetchAllRegistrations();
+      const limitsBlock = formatPesticideUsageForPrompt({ pesticides, crops, reports, registrationsByPesticide: regs });
+      const { text: recs, count } = formatRecordsForChat(reports, { cropName, userName, pesticides }, limitsBlock);
+      if (!recs) { setRecordAnswers(prev => ({ ...prev, [replyId]: { error: "対象の作業記録がありません。" } })); return; }
+      const r = await searchChatApi(question, recs, count);
+      if (!r.ok) { setRecordAnswers(prev => ({ ...prev, [replyId]: { error: r.error } })); return; }
+      setRecordAnswers(prev => ({ ...prev, [replyId]: {
+        answer: r.data.answer, answerable: r.data.answerable !== false,
+        evidence: r.data.evidence ?? [], notes: r.data.notes ?? [],
+      } }));
+      void saveAiOutput(organizationId, currentUser?.id ?? null, "search_chat", {
+        entryPoint, inputSummary: `質問:${question} / 記録:${count}件 / 相談から自動`,
+        outputText: r.data.answer,
+        outputJson: { evidence: r.data.evidence ?? [], notes: r.data.notes ?? [], answerable: r.data.answerable !== false },
+      });
+    } catch {
+      setRecordAnswers(prev => ({ ...prev, [replyId]: { error: "記録を調べられませんでした。" } }));
+    }
   };
 
   const toggleDismiss = async (a: AdviceAction) => {
@@ -862,19 +900,40 @@ export function AdviseSheet({ open, onClose, entryPoint, cropId, photoDiagnosis,
                       {/* 相談が見ている記録は直近60件だけ。その外を数える質問は答えようがないので、
                           記録検索へ検索語を添えて渡す（docs/decisions/20260908-advice-handoff.md）。
                           押した時点では開くだけで送信はしない */}
-                      {!!m.record_search_query && onAskRecords && (
-                        <Pressable
-                          onPress={() => onAskRecords(m.record_search_query!)}
-                          style={{ marginTop: 8, alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 6,
-                            paddingVertical: 7, paddingHorizontal: 12, borderRadius: 999, backgroundColor: C.card,
-                            borderWidth: 1, borderColor: C.hairline }}
-                        >
-                          <Feather name="message-square" size={12} color={C.ink} />
-                          <Text numberOfLines={1} style={{ fontSize: 12, fontWeight: "600", color: C.ink, maxWidth: 200 }}>
-                            記録を調べる:「{m.record_search_query}」
-                          </Text>
-                        </Pressable>
-                      )}
+                      {(() => {
+                        const ra = recordAnswers[m.id];
+                        if (ra) {
+                          return (
+                            <View style={{ marginTop: 8, paddingTop: 8, borderTopWidth: 1, borderTopColor: C.hairline }}>
+                              <Text style={{ fontSize: 11, fontWeight: "700", color: C.textMuted, marginBottom: 4 }}>記録から</Text>
+                              {ra.loading && <ActivityIndicator size="small" color={C.textMuted} style={{ alignSelf: "flex-start" }} />}
+                              {!!ra.error && <Text style={{ fontSize: 12, color: C.danger }}>{ra.error}</Text>}
+                              {!!ra.answer && <Text style={{ fontSize: 13, lineHeight: 20, fontWeight: "600", color: C.text }}>{ra.answer}</Text>}
+                              {ra.answerable && !!ra.evidence?.length && ra.evidence.slice(0, 3).map((e, j) => (
+                                <Text key={j} style={{ fontSize: 12, color: C.textSub, lineHeight: 19, marginTop: j === 0 ? 4 : 0 }}>
+                                  <Text style={{ fontWeight: "700", color: C.text }}>{e.date}</Text> — {e.detail}
+                                </Text>
+                              ))}
+                              {!!ra.notes?.length && <Notes items={ra.notes} />}
+                            </View>
+                          );
+                        }
+                        // 開き直した過去の回答（自動の結果は保存していない）は、押すと同じ質問で調べ直す
+                        if (!m.record_search_query) return null;
+                        const idx = messages.indexOf(m);
+                        const q = [...messages.slice(0, idx)].reverse().find(x => x.role === "user");
+                        return (
+                          <Pressable
+                            onPress={() => q ? void answerFromRecords(m.id, q.content) : onAskRecords?.(m.record_search_query!)}
+                            style={{ marginTop: 8, alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 6,
+                              paddingVertical: 7, paddingHorizontal: 12, borderRadius: 999, backgroundColor: C.card,
+                              borderWidth: 1, borderColor: C.hairline }}
+                          >
+                            <Feather name="search" size={12} color={C.ink} />
+                            <Text style={{ fontSize: 12, fontWeight: "600", color: C.ink }}>記録を調べる</Text>
+                          </Pressable>
+                        );
+                      })()}
                       {!!m.unknowns?.length && (
                         <View style={{ marginTop: 8 }}>
                           <Text style={{ fontSize: 11, fontWeight: "700", color: C.textMuted, marginBottom: 4 }}>判断できないこと</Text>

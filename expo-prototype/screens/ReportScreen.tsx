@@ -326,8 +326,9 @@ export default function ReportScreen() {
                 <Btn variant="tertiary" size="sm" onPress={() => { setQuery(""); setFilterCrop(0); setFilterField(""); setFilterWorkType(""); setFilterUser(0); }}>条件をクリア</Btn>
               )}
               <Btn variant="secondary" size="sm" onPress={() => setAiSheet("report")} icon={<Feather name="file-text" size={13} color={C.text} />}>日報にまとめる</Btn>
-              {canUseAiFeature("recordSearchChat") && (
-                <Btn variant="secondary" size="sm" onPress={() => setAiSheet("chat")} icon={<Feather name="message-square" size={13} color={C.text} />}>記録に聞く</Btn>
+              {/* 質問の入口は相談1つにまとめた（オーナー 2026-11-29）。記録を調べる質問は相談の中で記録検索へ振り分ける */}
+              {canUseAiFeature("nextActionAdvice") && (
+                <Btn variant="secondary" size="sm" onPress={() => { setAdviseCropId(null); setAiSheet("advise"); }} icon={<Feather name="message-circle" size={13} color={C.text} />}>相談する</Btn>
               )}
               {canUseAiFeature("pestDiagnosis") && (
                 <Btn variant="secondary" size="sm" onPress={() => setAiSheet("diag")} icon={<Feather name="camera" size={13} color={C.text} />}>写真で診断</Btn>
