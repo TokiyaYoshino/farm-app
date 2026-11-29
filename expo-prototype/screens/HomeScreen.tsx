@@ -98,13 +98,6 @@ export default function HomeScreen({ onGoReport, onQuickReport, onOpenEntry }: P
     </View>
   ) : null;
 
-  // 相談・記録一覧を1枚に並べる行（hairline 区切り）
-  const linkRow = (first: boolean) => ({
-    flexDirection: "row" as const, alignItems: "center" as const, gap: 10,
-    paddingVertical: 13,
-    borderTopWidth: first ? 0 : 1, borderTopColor: C.hairline,
-  });
-
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: C.bg }}
@@ -232,42 +225,8 @@ export default function HomeScreen({ onGoReport, onQuickReport, onOpenEntry }: P
         )}
       </View>
 
-      {/* 相談・記録一覧・圃場マップを1枚のカードに行で並べる（docs/decisions/20261004-home-declutter.md）。
-          相談の行は「今日の予定」の直後・先頭行のまま。文言と開く先も変えない
-          （entry_point の比較を壊さないため。docs/decisions/20260912-release-line.md の凍結）。
-
-          作物の相談（予定が空でも・記録が無くても使える導線）。
-          「今日の予定」の直後に置く：予定が無いときにここで詰まるのが本来の課題。
-          やりとりは作付けごとに残り、助言した作業は作業記録と照合される */}
-      <View style={{ backgroundColor: C.card, ...SHADOW.card, borderRadius: RADIUS.card, paddingVertical: 1, paddingHorizontal: 16, marginBottom: 12 }}>
-        {canUseAiFeature("nextActionAdvice") && (
-          <Pressable onPress={() => setShowAdvise(true)} style={linkRow(true)}>
-            <Feather name="message-circle" size={16} color={C.ink} />
-            {/* 補足文（灰色の小さな2行）はオーナー判断で外した（2026-10-04「美しくない」）。
-                見出し・位置・開く先は変えていない（entry_point の比較は位置と導線で見る） */}
-            <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: 14, fontWeight: "600", color: C.text }}>
-                {/* 別画面へ移るだけの行なので体言止め（CLAUDE.md UI文言の語形。2026-10-17） */}
-                {crops.length === 1 ? `${crops[0].name}の相談` : "相談"}
-              </Text>
-            </View>
-            <Feather name="chevron-right" size={16} color={C.textMuted} />
-          </Pressable>
-        )}
-
-        {/* 記録一覧への導線 */}
-        <Pressable onPress={onGoReport} style={linkRow(!canUseAiFeature("nextActionAdvice"))}>
-          <Feather name="clipboard" size={16} color={C.textMuted} />
-          <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: 14, fontWeight: "600", color: C.text }}>記録一覧</Text>
-            <Text style={{ fontSize: 11, color: C.textMuted, marginTop: 2 }}>{reports.length}件の作業記録</Text>
-          </View>
-          <Feather name="chevron-right" size={16} color={C.textMuted} />
-        </Pressable>
-
-        {/* 圃場マップは 管理＞圃場 へ移した。毎日開くホームに、初日に1回見れば足りる行を置かない
-            （docs/decisions/20261010-feature-inventory.md #14 → 20261017-first-day-walkthrough.md） */}
-      </View>
+      {/* 相談・記録一覧の行は外した（オーナー 2026-11-28）。どちらも下のタブ（相談・記録）と同じ行き先で、
+          ホームに同じ入口を2つ置いていた。機能は相談タブ・記録タブに残る */}
 
       {/* 新着コメント */}
       {feed.length > 0 && (
