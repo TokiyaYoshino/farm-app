@@ -23,6 +23,7 @@ import {
 import { WORK_TEMPLATES, type CropAdviceMessage } from "../lib/types";
 import { todayStr, toDateStr, fmtDate } from "../lib/date";
 import { buildJudgmentMemo } from "../lib/judgmentMemo";
+import { isRecordQuestion } from "../lib/routeQuestion";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { dispName } from "../lib/text";
 
@@ -626,6 +627,18 @@ export function AdviseSheet({ open, onClose, entryPoint, cropId, photoDiagnosis,
       || (photo ? "この写真の結果について、次にどうすればいい？" : "");
     // crop が null なら畑全体の相談。作物を1件も登録していなくても成立する
     if (!question || loading) return;
+    // 記録を数える・探す質問は、相談を呼ばずに記録検索だけを呼ぶ（AI の呼び出しを1回にする。lib/routeQuestion.ts）。
+    // 写真を添えたときは助言を求めているので相談へ。この往復は相談スレッドには保存しない
+    if (!photo && isRecordQuestion(question)) {
+      const base = `rec-${Date.now()}`;
+      setMessages(prev => [...prev,
+        { id: `${base}-q`, crop_id: selectedCropId, role: "user", content: question, created_at: new Date().toISOString() },
+        { id: `${base}-a`, crop_id: selectedCropId, role: "assistant", content: "", created_at: new Date().toISOString() },
+      ]);
+      setInput(""); setError("");
+      void answerFromRecords(`${base}-a`, question);
+      return;
+    }
     setLoading(true); setError("");
     // 送信した質問はすぐ画面に出す（保存の成否を待たせない）。保存できたら本物の行に差し替える
     const pendingId = `pending-${messages.length}`;
@@ -722,13 +735,8 @@ export function AdviseSheet({ open, onClose, entryPoint, cropId, photoDiagnosis,
       }
 
       const saved = await saveCropAdviceTurn(selectedCropId, question, res.data);
-      // 記録を調べ直す必要がある質問なら、同じ質問で記録検索も続けて走らせる（振り分け）。
-      // 判断は相談のAPIが返す record_search_query（記録を数え直さないと確かめられない質問だけ立つ）
-      const needsRecords = !!res.data.advice.recordSearchQuery;
-      const replyId = saved
-        ? saved.messages.find(m => m.role === "assistant")?.id ?? null
-        : `local-${messages.length + 1}`;
-      if (needsRecords && replyId) void answerFromRecords(replyId, question);
+      // 言葉の振り分けで漏れた記録の質問は、相談の回答に「記録を調べる」ボタンが出る（自動では呼ばない）
+      const replyId = `local-${messages.length + 1}`;
       if (saved) {
         // 仮表示を保存済みの行に差し替える
         setMessages(prev => [...prev.filter(m => m.id !== pendingId), ...saved.messages]);
@@ -885,7 +893,7 @@ export function AdviseSheet({ open, onClose, entryPoint, cropId, photoDiagnosis,
                   paddingVertical: 9, paddingHorizontal: 12, borderRadius: 12,
                   backgroundColor: m.role === "user" ? C.ink : C.well,
                 }}>
-                  <Text style={{ fontSize: 13, lineHeight: 20, color: m.role === "user" ? "#fff" : C.text }}>{m.content}</Text>
+                  {!!m.content && <Text style={{ fontSize: 13, lineHeight: 20, color: m.role === "user" ? "#fff" : C.text }}>{m.content}</Text>}
                   {m.role === "assistant" && (
                     <>
                       {/* 見ておくこと。結論の一部なので畳まない（最大3件） */}
