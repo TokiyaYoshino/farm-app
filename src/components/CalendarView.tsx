@@ -68,7 +68,7 @@ interface Props {
 
 const css = (o: CSSProperties): CSSProperties => o;
 const DOW = ["日", "月", "火", "水", "木", "金", "土"];
-const WORK_TYPES = ["収穫", "施肥", "防除", "播種", "灌水", "草刈り", "剪定", "その他"];
+const WORK_TYPES = ["収穫", "施肥", "防除", "播種", "植え付け", "灌水", "草刈り", "剪定", "その他"];
 
 
 const shortName = (name: string) => name.slice(0, 2);

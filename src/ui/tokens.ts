@@ -82,6 +82,7 @@ const WORK_TYPE_COLORS: Record<string, { fg: string; bg: string }> = {
   施肥:   { fg: "#8D6E1F", bg: "#F5EFDD" },
   防除:   { fg: C.pesticide, bg: C.pesticideBg },
   播種:   { fg: "#2E7D32", bg: "#E4F0E4" },
+  植え付け: { fg: "#5C7A2E", bg: "#EAF0DD" },
   灌水:   { fg: C.info, bg: C.infoBg },
   草刈り: { fg: "#5C7A2E", bg: "#EAF0DD" },
   剪定:   { fg: "#B15A2E", bg: "#F6E7DD" },
