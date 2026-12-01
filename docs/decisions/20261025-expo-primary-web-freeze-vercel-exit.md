@@ -75,4 +75,4 @@ CLAUDE.md「リリースまでは新機能を追加しない」に合わせる�
 - Supabase Edge Functions の制約（計算時間・料金）で AI 機能が安定して動かないと分かったとき → 案A（Vercel Pro）を再検討する
 
 ## 凍結の例外（オーナーが個別に指示したもの）
-- 2026-11-30：作業の種類に「植え付け」を追加（`src/App.tsx` の `WORK_TEMPLATES`・音声の言い換え、`src/components/CalendarView.tsx` の `WORK_TYPES`、`src/ui/tokens.ts` の色）。記録入力の選択肢は共有マスタ `work_categories` から出るため、`scripts/migrations/2026-11-30-work-category-planting.sql` で1行足した（id=7。2026-12-02 本番に反映済み。Expo版にも同じ選択肢が出る）
+- 2026-11-30：作業の種類に「植え付け」を追加（`src/App.tsx` の `WORK_TEMPLATES`・音声の言い換え、`src/components/CalendarView.tsx` の `WORK_TYPES`、`src/ui/tokens.ts` の色）。記録入力の選択肢は共有マスタ `work_categories` から出るため、`scripts/migrations/2026-11-30-work-category-planting.sql` で1行足した（id=7・単位なし。2026-12-02 本番に反映済み。Expo版にも同じ選択肢が出る）
